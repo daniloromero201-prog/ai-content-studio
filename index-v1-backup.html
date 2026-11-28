@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Content Studio</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#101322;
+color:white;
+padding:20px;
+}
+.container{max-width:600px;margin:auto}
+h1{color:#8b9cff;text-align:center}
+.subtitle{text-align:center;color:#aaa}
+.card{
+background:#1c2238;
+padding:20px;
+border-radius:15px;
+margin-top:20px;
+}
+label{display:block;margin:15px 0 8px}
+input,select{
+width:100%;
+padding:13px;
+border:0;
+border-radius:8px;
+background:#303951;
+color:white;
+}
+button{
+width:100%;
+padding:15px;
+margin-top:20px;
+border:0;
+border-radius:8px;
+background:#6578ff;
+color:white;
+font-size:16px;
+font-weight:bold;
+}
+.note{color:#aaa;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>AI CONTENT STUDIO</h1>
+<p class="subtitle">Your Personal Video Production Center</p>
+
+<div class="card">
+<h2>Create New Video</h2>
+
+<label>Video Title / Topic</label>
+<input type="text" placeholder="Enter your video topic">
+
+<label>Content Category</label>
+<select>
+<option>Horror Story</option>
+<option>Funny Animals</option>
+<option>Children's Cartoon</option>
+<option>Adventure</option>
+<option>K-Drama</option>
+</select>
+
+<label>Video Format</label>
+<select>
+<option>9:16 Vertical</option>
+<option>16:9 Landscape</option>
+</select>
+
+<button onclick="alert('Dashboard is ready!')">
+GENERATE VIDEO
+</button>
+
+<p class="note">AI Content Studio - Version 1.0</p>
+</div>
+</div>
+</body>
+</html>
+
