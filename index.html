@@ -1,383 +1,460 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Content Studio</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Content Studio</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #141c33;
+      --card-2: #1b2644;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --border: #28355c;
+      --success: #10b981;
+    }
 
-<style>
-*{box-sizing:border-box}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
-body{
-margin:0;
-padding:20px;
-font-family:Arial,sans-serif;
-background:#101322;
-color:white;
-}
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 14px 60px;
+      line-height: 1.5;
+    }
 
-.container{
-max-width:650px;
-margin:auto;
-}
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
 
-h1{
-color:#8b9cff;
-text-align:center;
-margin-bottom:5px;
-}
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
 
-.subtitle{
-text-align:center;
-color:#aaa;
-margin-bottom:25px;
-}
+    .header h1 {
+      font-size: 1.75rem;
+      letter-spacing: 0.04em;
+      color: #818cf8;
+      margin-bottom: 4px;
+    }
 
-.card{
-background:#1c2238;
-padding:20px;
-border-radius:15px;
-margin-bottom:20px;
-border:1px solid #303956;
-}
+    .header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
 
-h2{
-font-size:20px;
-color:#a9b5ff;
-margin-top:0;
-}
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
 
-label{
-display:block;
-margin-top:18px;
-margin-bottom:8px;
-font-weight:bold;
-}
+    .panel h2 {
+      font-size: 1.15rem;
+      color: #a5b4fc;
+      margin-bottom: 14px;
+    }
 
-input,select{
-width:100%;
-padding:13px;
-border-radius:8px;
-border:1px solid #465174;
-background:#11182b;
-color:white;
-font-size:15px;
-outline:none;
-}
+    .form-group {
+      margin-bottom: 14px;
+    }
 
-input:focus,select:focus{
-border-color:#8b9cff;
-}
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
 
-button{
-width:100%;
-padding:15px;
-margin-top:20px;
-border:none;
-border-radius:9px;
-background:#6578ff;
-color:white;
-font-size:16px;
-font-weight:bold;
-cursor:pointer;
-}
+    input, select {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
 
-button:active{
-opacity:.8;
-}
+    input:focus, select:focus {
+      border-color: #818cf8;
+    }
 
-.reset{
-background:#39425e;
-margin-top:10px;
-}
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
 
-.result{
-display:none;
-background:#11182b;
-padding:15px;
-border-radius:10px;
-margin-top:20px;
-border:1px solid #465174;
-}
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
 
-.result h3{
-color:#8b9cff;
-}
+    .summary-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
 
-.clip{
-padding:12px;
-margin-top:10px;
-background:#202b45;
-border-radius:8px;
-}
+    .summary-box p {
+      margin-bottom: 5px;
+    }
 
-.note{
-text-align:center;
-color:#888;
-font-size:12px;
-margin-top:25px;
-}
-</style>
+    .badge-free {
+      display: inline-block;
+      margin-top: 8px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: #818cf8;
+    }
+
+    .clip-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .clip-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      gap: 8px;
+    }
+
+    .clip-title {
+      font-weight: 700;
+      color: #c7d2fe;
+      font-size: 0.95rem;
+    }
+
+    .clip-field {
+      margin-bottom: 9px;
+      font-size: 0.9rem;
+    }
+
+    .clip-field strong {
+      color: #93c5fd;
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--success);
+      color: #042f2e;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
 </head>
-
 <body>
-
-<div class="container">
-
-<h1>AI CONTENT STUDIO</h1>
-
-<p class="subtitle">
-Your Personal Video Production Center
-</p>
-
-<div class="card">
-
-<h2>Create New Video</h2>
-
-<label>Video Title / Topic</label>
-<input
-type="text"
-id="videoTitle"
-placeholder="Enter your video topic"
->
-
-<label>Content Category</label>
-<select id="category">
-<option value="">Select Category</option>
-<option>Horror Story</option>
-<option>Funny Animal</option>
-<option>Children's Cartoon</option>
-<option>Adventure</option>
-<option>K-drama</option>
-<option>Magic Forge Studio</option>
-<option>Backyard Garden / DIY Renovation</option>
-</select>
-
-<label>Target Audience</label>
-<select id="audience">
-<option value="">Select Target Audience</option>
-<option>Kids</option>
-<option>Teens & Young Adults</option>
-<option>Adults / General</option>
-</select>
-
-<label>Language</label>
-<select id="language">
-<option value="">Select Language</option>
-<option>English</option>
-<option>Tagalog / Filipino</option>
-</select>
-
-<label>Video Format</label>
-<select id="format">
-<option value="">Select Video Format</option>
-<option>9:16 Vertical</option>
-<option>16:9 Landscape</option>
-</select>
-
-<label>Clip Duration</label>
-<select id="duration" onchange="calculate()">
-<option value="">Select Clip Duration</option>
-<option value="5">5 seconds</option>
-<option value="8">8 seconds</option>
-<option value="10">10 seconds</option>
-</select>
-
-<label>Clip Count</label>
-<input
-type="number"
-id="clipCount"
-min="1"
-step="1"
-placeholder="Enter number of clips"
-oninput="calculate()"
->
-
-<label>Total Video Duration</label>
-<input
-type="text"
-id="totalDuration"
-placeholder="Automatically calculated"
-readonly
->
-
-<button onclick="generateVideo()">
-GENERATE VIDEO
-</button>
-
-<button class="reset" onclick="resetForm()">
-RESET SETTINGS
-</button>
-
-</div>
-
-<div class="card result" id="results">
-
-<h2>Generation Results</h2>
-
-<div id="summary"></div>
-
-<h3>Clip Production List</h3>
-
-<div id="clipList"></div>
-
-</div>
-
-<p class="note">
-AI Content Studio - Version 2.0
-</p>
-
-</div>
-
-<script>
-
-function calculate(){
-
-let duration = Number(
-document.getElementById("duration").value
-);
-
-let count = Number(
-document.getElementById("clipCount").value
-);
-
-let output = document.getElementById("totalDuration");
-
-if(duration > 0 && count > 0){
-
-let total = duration * count;
-
-let minutes = Math.floor(total / 60);
-let seconds = total % 60;
-
-output.value =
-total + " seconds (" +
-minutes + "m " + seconds + "s)";
-
-}else{
-
-output.value = "";
-
-}
-
-}
-
-function generateVideo(){
-
-let title = document.getElementById("videoTitle").value.trim();
-let category = document.getElementById("category").value;
-let audience = document.getElementById("audience").value;
-let language = document.getElementById("language").value;
-let format = document.getElementById("format").value;
-let duration = Number(document.getElementById("duration").value);
-let count = Number(document.getElementById("clipCount").value);
-
-if(!title || !category || !audience || !language ||
-!format || !duration || !count){
-
-alert("Please complete all video settings first.");
-return;
-
-}
-
-if(!Number.isInteger(count) || count < 1){
-
-alert("Please enter a valid whole number for Clip Count.");
-return;
-
-}
-
-let total = duration * count;
-
-document.getElementById("summary").innerHTML = `
-
-<p><b>Video Title:</b> ${escapeHTML(title)}</p>
-<p><b>Category:</b> ${escapeHTML(category)}</p>
-<p><b>Target Audience:</b> ${escapeHTML(audience)}</p>
-<p><b>Language:</b> ${escapeHTML(language)}</p>
-<p><b>Video Format:</b> ${escapeHTML(format)}</p>
-<p><b>Clip Duration:</b> ${duration} seconds</p>
-<p><b>Clip Count:</b> ${count}</p>
-<p><b>Total Duration:</b> ${total} seconds</p>
-
-<p style="color:#8b9cff">
-Your video project settings are ready!
-</p>
-
-<p style="color:#ffcf70">
-AI generation API is not connected yet.
-</p>
-
-`;
-
-let clips = "";
-
-for(let i=1;i<=count;i++){
-
-clips += `
-
-<div class="clip">
-
-<b>CLIP ${i}</b>
-
-<p>Duration: ${duration} seconds</p>
-
-<p>Image Prompt: Awaiting AI generation</p>
-
-<p>Video Prompt: Awaiting AI generation</p>
-
-<p>Narration: Awaiting AI generation</p>
-
-<p>SFX: Awaiting AI generation</p>
-
-</div>
-
-`;
-
-}
-
-document.getElementById("clipList").innerHTML = clips;
-
-document.getElementById("results").style.display = "block";
-
-document.getElementById("results").scrollIntoView({
-behavior:"smooth"
-});
-
-}
-
-function escapeHTML(text){
-
-return text.replace(/[&<>"']/g,function(char){
-
-return {
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#039;"
-}[char];
-
-});
-
-}
-
-function resetForm(){
-
-document.getElementById("videoTitle").value="";
-document.getElementById("category").selectedIndex=0;
-document.getElementById("audience").selectedIndex=0;
-document.getElementById("language").selectedIndex=0;
-document.getElementById("format").selectedIndex=0;
-document.getElementById("duration").selectedIndex=0;
-document.getElementById("clipCount").value="";
-document.getElementById("totalDuration").value="";
-
-document.getElementById("results").style.display="none";
-
-}
-
-</script>
-
+  <div class="container">
+    <div class="header">
+      <h1>AI CONTENT STUDIO</h1>
+      <p>Your Personal Video Production Center</p>
+    </div>
+
+    <div class="panel">
+      <h2>Create New Video</h2>
+      <form id="videoForm">
+        <div class="form-group">
+          <label for="title">Video Title / Topic</label>
+          <input type="text" id="title" placeholder="Enter your video topic" value="Ang Ganti ng Bangkay" required />
+        </div>
+
+        <div class="form-group">
+          <label for="category">Content Category</label>
+          <select id="category">
+            <option value="Horror Story" selected>Horror Story</option>
+            <option value="Mystery / Thriller">Mystery / Thriller</option>
+            <option value="Apocalypse / Survival">Apocalypse / Survival</option>
+            <option value="Folklore / Superstition">Folklore / Superstition</option>
+            <option value="Kids Animation">Kids Animation</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="audience">Target Audience</label>
+          <select id="audience">
+            <option value="Adults / General" selected>Adults / General</option>
+            <option value="Young Adults">Young Adults</option>
+            <option value="Kids / Family">Kids / Family</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="language">Language</label>
+          <select id="language">
+            <option value="Tagalog / Filipino" selected>Tagalog / Filipino</option>
+            <option value="English">English</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="format">Video Format</label>
+          <select id="format">
+            <option value="9:16 Vertical" selected>9:16 Vertical</option>
+            <option value="16:9 Horizontal">16:9 Horizontal</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="duration">Clip Duration (seconds)</label>
+          <select id="duration">
+            <option value="5" selected>5 seconds</option>
+            <option value="4.5">4.5 seconds</option>
+            <option value="8">8 seconds</option>
+            <option value="10">10 seconds</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="clipCount">Clip Count</label>
+          <input type="number" id="clipCount" min="1" max="30" value="12" required />
+        </div>
+
+        <button type="submit" class="btn-primary">Generate Full Production Script</button>
+      </form>
+    </div>
+
+    <div class="panel" id="resultsPanel" style="display: none;">
+      <h2>Generation Results</h2>
+      <div class="summary-box" id="summaryBox"></div>
+
+      <div class="toolbar">
+        <button type="button" class="btn-secondary" id="copyAllBtn">Copy All Clips</button>
+      </div>
+
+      <div id="clipsContainer"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard</div>
+
+  <script>
+    const beats = [
+      {
+        stage: "Hook & Setting",
+        visual: "Dark quiet street at midnight, flickering streetlight casting long shadows, wet pavement reflecting pale light",
+        motion: "Slow dolly forward through misty alley, subtle camera sway",
+        tl: "Sa gitna ng hatinggabi, may bagay na ayaw magpahinga hangga't hindi natatapos ang paniningil.",
+        en: "Past midnight, something refuses to rest until the debt is settled.",
+        sfx: "Low wind hum, distant creaking wood, faint heartbeat pulse"
+      },
+      {
+        stage: "First Unease",
+        visual: "Heavy wooden door slightly ajar in a dim hallway, cold mist curling along the floor, shadow silhouette",
+        motion: "Slow push-in toward the half-open doorway, tension building",
+        tl: "Walang hangin sa loob ng bahay, pero maririnig mo ang mabibigat at mabagal na yabag.",
+        en: "There was no breeze inside the house, yet heavy, slow footsteps echoed.",
+        sfx: "Slow heavy footsteps on wooden planks, soft metallic latch click"
+      },
+      {
+        stage: "Hidden Clues",
+        visual: "Close-up of cold candle flame trembling beside an old photograph and faint wet marks on the table",
+        motion: "Gentle pan across the table, rack focus to the flickering flame",
+        tl: "Bawat bakas ng tubig at malamig na ihip ay paalala ng lihim na pilit ibinaon.",
+        en: "Every damp trace and sudden chill pointed to a secret buried too deep.",
+        sfx: "Candle hiss, faint water drip, eerie high-pitched tone"
+      },
+      {
+        stage: "Escalating Danger",
+        visual: "Narrow corridor with shadows stretching across peeling walls, flashlight beam cutting through thick fog",
+        motion: "Handheld tracking shot moving briskly forward, subtle shake",
+        tl: "Habang papalapit ang liwanag, lalo namang lumalapit ang aninong hindi nag-iiwan ng bakas.",
+        en: "As the beam pushed forward, a shapeless shadow closed in without a sound.",
+        sfx: "Sharp breath intake, low sub-bass rumble, muffled thud"
+      },
+      {
+        stage: "Confrontation",
+        visual: "Pale figure standing motionless at the end of the corridor, eyes reflecting dim ambient light, heavy atmosphere",
+        motion: "Sudden tight zoom-in on the figure as lights flicker",
+        tl: "Hindi ito humihingi ng awa—hinihintay lang nitong makita mo ang ginawa mo.",
+        en: "It wasn't asking for mercy—it was waiting for you to face what you did.",
+        sfx: "Sudden string stinger, electrical buzz, echoing whisper"
+      },
+      {
+        stage: "Final Twist",
+        visual: "Empty room again with a single swaying curtain and extinguished candle, silence settling over the frame",
+        motion: "Slow pull-back to wide shot, fading into deep shadow",
+        tl: "Paglipas ng dilim, akala mo ligtas ka na—hanggang maramdaman mo ang malamig na kamay sa likod mo.",
+        en: "When the darkness cleared, you thought you were safe—until a cold touch brushed your shoulder.",
+        sfx: "Sudden silence drop, chilling wind gust, final low boom"
+      }
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1800);
+    }
+
+    function copySingleClip(num) {
+      const data = window.__generatedData;
+      if (!data) return;
+      const c = data.clips.find(x => x.clipNum === num);
+      if (!c) return;
+      const txt = [
+        `CLIP ${c.clipNum} (${c.stage})`,
+        `Duration: ${c.duration} seconds`,
+        `Image Prompt: ${c.imagePrompt}`,
+        `Video Prompt: ${c.videoPrompt}`,
+        `Narration: ${c.narration}`,
+        `SFX: ${c.sfx}`
+      ].join("\n");
+      navigator.clipboard.writeText(txt).then(() => showToast(`Clip ${num} copied`));
+    }
+
+    document.getElementById("videoForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const title = document.getElementById("title").value.trim() || "Untitled Project";
+      const category = document.getElementById("category").value;
+      const audience = document.getElementById("audience").value;
+      const language = document.getElementById("language").value;
+      const format = document.getElementById("format").value;
+      const duration = parseFloat(document.getElementById("duration").value);
+      const clipCount = Math.max(1, Math.min(30, parseInt(document.getElementById("clipCount").value, 10) || 12));
+      const totalDuration = (duration * clipCount).toFixed(1).replace(/\.0$/, "");
+      const isTagalog = /tagalog|filipino/i.test(language);
+      const aspect = format.includes("9:16") ? "vertical 9:16 framing" : "horizontal 16:9 widescreen framing";
+      const cleanRule = "no on-screen text, no captions, no subtitles, no logos, no watermarks";
+
+      const clips = [];
+      for (let i = 0; i < clipCount; i++) {
+        const b = beats[i % beats.length];
+        const clipNum = i + 1;
+        clips.push({
+          clipNum,
+          stage: b.stage,
+          duration,
+          imagePrompt: `${title}, ${category}, ${b.stage}: ${b.visual}, ${aspect}, cinematic lighting, ${cleanRule}.`,
+          videoPrompt: `${title} (${b.stage}): ${b.motion}, ${b.visual}, smooth ${duration}s motion, ${aspect}, ${cleanRule}.`,
+          narration: `[Clip ${clipNum} - ${title}] ${isTagalog ? b.tl : b.en}`,
+          sfx: `${b.sfx} (${duration}s bed, clean mix without commercial brand audio)`
+        });
+      }
+
+      document.getElementById("summaryBox").innerHTML = `
+        <p><strong>Video Title:</strong> ${title}</p>
+        <p><strong>Category:</strong> ${category}</p>
+        <p><strong>Target Audience:</strong> ${audience}</p>
+        <p><strong>Language:</strong> ${language}</p>
+        <p><strong>Video Format:</strong> ${format}</p>
+        <p><strong>Clip Duration:</strong> ${duration} seconds</p>
+        <p><strong>Clip Count:</strong> ${clipCount}</p>
+        <p><strong>Total Duration:</strong> ${totalDuration} seconds</p>
+        <span class="badge-free">100% Free Local Generator Active — Ready to Copy</span>
+      `;
+
+      document.getElementById("clipsContainer").innerHTML = clips.map(c => `
+        <div class="clip-card">
+          <div class="clip-header">
+            <span class="clip-title">CLIP ${c.clipNum} • ${c.stage} (${c.duration}s)</span>
+            <button type="button" class="btn-secondary" onclick="copySingleClip(${c.clipNum})">Copy Clip</button>
+          </div>
+          <div class="clip-field"><strong>Duration:</strong> ${c.duration} seconds</div>
+          <div class="clip-field"><strong>Image Prompt:</strong> ${c.imagePrompt}</div>
+          <div class="clip-field"><strong>Video Prompt:</strong> ${c.videoPrompt}</div>
+          <div class="clip-field"><strong>Narration:</strong> ${c.narration}</div>
+          <div class="clip-field"><strong>SFX:</strong> ${c.sfx}</div>
+        </div>
+      `).join("");
+
+      window.__generatedData = { title, clips };
+      const rp = document.getElementById("resultsPanel");
+      rp.style.display = "block";
+      rp.scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("copyAllBtn").addEventListener("click", function () {
+      const data = window.__generatedData;
+      if (!data) return;
+      const all = [
+        `PROJECT: ${data.title}`,
+        "====================================",
+        ...data.clips.map(c => [
+          `CLIP ${c.clipNum} (${c.stage})`,
+          `Duration: ${c.duration} seconds`,
+          `Image Prompt: ${c.imagePrompt}`,
+          `Video Prompt: ${c.videoPrompt}`,
+          `Narration: ${c.narration}`,
+          `SFX: ${c.sfx}`,
+          "------------------------------------"
+        ].join("\n"))
+      ].join("\n");
+      navigator.clipboard.writeText(all).then(() => showToast("All clips copied"));
+    });
+  </script>
 </body>
 </html>
