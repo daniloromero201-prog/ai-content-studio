@@ -379,5 +379,148 @@ document.getElementById("results").style.display="none";
 
 </script>
 
+<!-- V3 -->
+<style>
+.v3-loading{display:flex;align-items:center;gap:12px;padding:14px;background:var(--card-2);border:1px solid var(--border);border-radius:12px;margin:12px 0}
+.v3-spin{width:22px;height:22px;border:3px solid var(--border);border-top-color:#818cf8;border-radius:50%;animation:v3s .8s linear infinite;flex:none}
+@keyframes v3s{to{transform:rotate(360deg)}}
+.v3-err{padding:14px;border:1px solid #f87171;border-radius:12px;color:#fca5a5;margin:12px 0;line-height:1.5}
+.v3-story{white-space:pre-wrap;line-height:1.6;background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:14px;margin:12px 0}
+.v3-sec{margin:10px 0}
+.v3-sec b{display:block;color:#a5b4fc;font-size:.8rem;letter-spacing:.04em;margin-bottom:2px}
+.v3-sec span{white-space:pre-wrap;word-break:break-word}
+.v3-copy{margin-top:10px;width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:11px;font-weight:700;cursor:pointer}
+</style>
+<script>
+(function(){
+var API="https://content-studio-ai.daniloromero201.workers.dev";
+var running=false;
+var copyData={};
+var FIELDS=["MASTER PROMPT","IMAGE PROMPT","VIDEO PROMPT","TRANSITION","SFX","DO NOT INCLUDE"];
+var SYS="You are a professional video scriptwriter and AI video prompt engineer. Follow the requested output format exactly. Do not write anything outside the format.";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]})}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function ask(user,max){
+  var r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"system",content:SYS},{role:"user",content:user}],max_tokens:max})});
+  var d;
+  try{d=await r.json()}catch(e){throw new Error("Hindi mabasa ang sagot ng server")}
+  if(!r.ok||d.error)throw new Error(d.error||("Server error "+r.status));
+  if(!d.text)throw new Error("Walang laman ang sagot ng AI");
+  return d.text;
+}
+async function askRetry(user,max){
+  try{return await ask(user,max)}catch(e){await wait(2000);return await ask(user,max)}
+}
+function parseFields(body){
+  body=body.replace(/\*\*/g,"");
+  var out={};
+  var names=FIELDS.join("|");
+  FIELDS.forEach(function(f){
+    var re=new RegExp(f+"\\s*:\\s*([\\s\\S]*?)(?=\\n\\s*(?:"+names+")\\s*:|$)","i");
+    var m=body.match(re);
+    out[f]=m?m[1].trim():"";
+  });
+  return out;
+}
+function parseClips(text){
+  var out={};
+  var p=text.split(/###\s*CLIP\s*(\d+)/i);
+  for(var i=1;i<p.length;i+=2){out[Number(p[i])]=parseFields(p[i+1]||"")}
+  return out;
+}
+function clipHtml(n,duration,f){
+  if(!f){
+    return '<div class="clip"><b>CLIP '+n+'</b><p>Duration: '+duration+' seconds</p><p style="color:#fca5a5">Hindi nabuo ang clip na ito. Pindutin ulit ang Generate Video.</p></div>';
+  }
+  var secs=FIELDS.map(function(k){return '<div class="v3-sec"><b>'+k+'</b><span>'+esc(f[k]||"-")+'</span></div>'}).join("");
+  copyData[n]="CLIP "+n+" ("+duration+" seconds)\n\n"+FIELDS.map(function(k){return k+":\n"+(f[k]||"-")}).join("\n\n");
+  return '<div class="clip"><b>CLIP '+n+'</b><p>Duration: '+duration+' seconds</p>'+secs+'<button type="button" class="v3-copy" data-n="'+n+'">Copy Clip '+n+'</button></div>';
+}
+function copyText(t,btn){
+  function done(){var o=btn.textContent;btn.textContent="Nakopya na!";setTimeout(function(){btn.textContent=o},1500)}
+  function fb(){
+    var a=document.createElement("textarea");
+    a.value=t;a.style.position="fixed";a.style.opacity="0";
+    document.body.appendChild(a);a.select();
+    try{document.execCommand("copy");done()}catch(e){alert("Hindi gumana ang copy")}
+    document.body.removeChild(a);
+  }
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fb)}else{fb()}
+}
+function setStatus(m){var e=$("v3msg");if(e)e.textContent=m}
+function genBtn(){
+  return Array.prototype.slice.call(document.querySelectorAll("button")).filter(function(b){return /generate/i.test(b.textContent)&&!/reset/i.test(b.textContent)})[0];
+}
+async function run(){
+  if(running)return;
+  var title=$("videoTitle").value.trim();
+  var category=$("category").value;
+  var audience=$("audience").value;
+  var language=$("language").value;
+  var format=$("format").value;
+  var duration=Number($("duration").value);
+  var count=Number($("clipCount").value);
+  if(!title||!category||!audience||!language||!format||!duration||!count){alert("Please complete all video settings first.");return}
+  if(!Number.isInteger(count)||count<1){alert("Please enter a valid whole number for Clip Count.");return}
+  if(count>20){alert("Hanggang 20 clips lang muna para hindi maubos ang libreng quota.");return}
+  running=true;
+  var btn=genBtn();if(btn)btn.disabled=true;
+  var total=duration*count;
+  var sum=$("summary"),list=$("clipList"),res=$("results");
+  copyData={};
+  sum.innerHTML="<p><b>Video Title:</b> "+esc(title)+"</p><p><b>Category:</b> "+esc(category)+"</p><p><b>Target Audience:</b> "+esc(audience)+"</p><p><b>Language:</b> "+esc(language)+"</p><p><b>Video Format:</b> "+esc(format)+"</p><p><b>Clip Duration:</b> "+duration+" seconds</p><p><b>Clip Count:</b> "+count+"</p><p><b>Total Duration:</b> "+total+" seconds</p><div id=\"v3status\" class=\"v3-loading\"><div class=\"v3-spin\"></div><span id=\"v3msg\">Ginagawa ang kuwento...</span></div>";
+  list.innerHTML="";
+  res.style.display="block";
+  res.scrollIntoView({behavior:"smooth"});
+  try{
+    var storyPrompt="Create a complete story for a short video.\nTitle/Topic: "+title+"\nCategory: "+category+"\nTarget audience: "+audience+"\nStory language: "+language+"\nNumber of clips: "+count+"\nThe story must have a clear beginning, middle, and end that can be told in exactly "+count+" scenes.\nOutput exactly in this format:\n###STORY\n(the full story in "+language+", 1 to 3 short paragraphs)\n###CHARACTERS\n(each recurring character and the main location on its own line, with a fixed visual description in English: age, face, hair, clothes, colors, so every scene looks the same)";
+    var st=await askRetry(storyPrompt,900);
+    var parts=st.split(/###\s*CHARACTERS/i);
+    var story=parts[0].replace(/###\s*STORY/i,"").trim();
+    var chars=(parts[1]||"Keep all characters and places visually consistent in every scene.").trim();
+    var html='<div class="v3-story"><b>STORY</b>\n'+esc(story)+'</div>';
+    list.innerHTML=html;
+    for(var start=1;start<=count;start+=3){
+      var end=Math.min(count,start+2);
+      setStatus("Ginagawa ang clip "+start+" hanggang "+end+" ng "+count+"...");
+      var cp="Story:\n"+story+"\n\nFixed characters and setting (reuse these exact descriptions in every scene):\n"+chars+"\n\nWrite production details for clips "+start+" to "+end+" out of "+count+". Each clip lasts "+duration+" seconds. Video format: "+format+". Category style: "+category+". Audience: "+audience+".\nThe clips continue the story in order: clip 1 opens it and clip "+count+" ends it.\nFor each clip use exactly this format, written in English except the narration or dialogue line, which must be in "+language+":\n###CLIP (number)\nMASTER PROMPT: (complete scene: characters, place, action, mood, lighting, camera, and one short narration or dialogue line in "+language+")\nIMAGE PROMPT: (one detailed still image prompt, no text in the image)\nVIDEO PROMPT: (motion and camera movement for "+duration+" seconds)\nTRANSITION: (how this clip connects to the next; for the last clip, how the video ends)\nSFX: (sound effects and background music)\nDO NOT INCLUDE: (things the AI must avoid, such as text, watermark, extra limbs, distorted faces)\nOutput only the clips.";
+      var clips={},ok=false;
+      for(var a=0;a<2&&!ok;a++){
+        var txt=await askRetry(cp,1800);
+        clips=parseClips(txt);
+        ok=true;
+        for(var n=start;n<=end;n++){if(!clips[n]||!clips[n]["MASTER PROMPT"])ok=false}
+      }
+      for(var m=start;m<=end;m++){html+=clipHtml(m,duration,(clips[m]&&clips[m]["MASTER PROMPT"])?clips[m]:null)}
+      list.innerHTML=html;
+    }
+    var s=$("v3status");
+    if(s){s.className="";s.innerHTML="<span style=\"color:#86efac\">Tapos na: "+count+" clips</span>"}
+  }catch(e){
+    var s2=$("v3status");
+    if(s2){s2.className="v3-err";s2.innerHTML="Hindi natapos ang pag-generate: "+esc(e.message)+"<br>Pindutin ulit ang Generate Video. Kung paulit-ulit ito, posibleng naubos ang libreng quota ngayong araw (nagre-reset ng 8:00 AM)."}
+  }
+  running=false;
+  var b2=genBtn();if(b2)b2.disabled=false;
+}
+$("clipList").addEventListener("click",function(e){
+  var t=e.target;
+  while(t&&t.id!=="clipList"){
+    if(t.getAttribute&&t.getAttribute("data-n")&&String(t.className).indexOf("v3-copy")>-1){copyText(copyData[t.getAttribute("data-n")]||"",t);return}
+    t=t.parentNode;
+  }
+});
+window.generateVideo=run;
+var b=genBtn();
+if(b){
+  var nb=b.cloneNode(true);
+  nb.removeAttribute("onclick");
+  b.parentNode.replaceChild(nb,b);
+  nb.addEventListener("click",function(e){e.preventDefault();run()});
+}
+})();
+</script>
+
 </body>
 </html>
