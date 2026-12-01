@@ -474,10 +474,10 @@ async function run(){
   res.style.display="block";
   res.scrollIntoView({behavior:"smooth"});
   try{
-    var storyPrompt="Create a complete story for a short video.\nTitle/Topic: "+title+"\nCategory: "+category+"\nTarget audience: "+audience+"\nStory language: "+language+"\nNumber of clips: "+count+"\nThe story must have a clear beginning, middle, and end that can be told in exactly "+count+" scenes.\nOutput exactly in this format:\n###STORY\n(the full story in "+language+", 1 to 3 short paragraphs)\n###CHARACTERS\n(each recurring character and the main location on its own line, with a fixed visual description in English: age, face, hair, clothes, colors, so every scene looks the same)";
-    var st=await askRetry(storyPrompt,900);
+    var storyPrompt="Create a complete story for a short video.\nTitle/Topic: "+title+"\nCategory: "+category+"\nTarget audience: "+audience+"\nStory language: "+language+"\nNumber of clips: "+count+"\nThe story must have a clear beginning, middle, and end that can be told in exactly "+count+" scenes.\nOutput exactly in this format:\n###STORY\n(the full story in "+language+", ONE short paragraph of at most 120 words, with no repeated sentences)\n###CHARACTERS\n(each recurring character and the main location on its own line, with a fixed visual description in English: age, face, hair, clothes, colors, so every scene looks the same)";
+    var st=await askRetry(storyPrompt,450);
     var parts=st.split(/###\s*CHARACTERS/i);
-    var story=parts[0].replace(/###\s*STORY/i,"").trim();
+    var story=parts[0].replace(/###\s*STORY/i,"").trim();if(story.length>900){var cut=story.lastIndexOf(".",900);story=story.slice(0,cut>200?cut+1:900)}
     var chars=(parts[1]||"Keep all characters and places visually consistent in every scene.").trim();
     var html='<div class="v3-story"><b>STORY</b>\n'+esc(story)+'</div>';
     list.innerHTML=html;
