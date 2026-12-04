@@ -580,6 +580,7 @@ function clips(){
   });
   return out;
 }
+function lockText(){var e=document.getElementById("acsLock");var v=e?e.value.trim().slice(0,450):"";try{localStorage.setItem("acs_lock",v)}catch(x){}return v?v+" ":""}
 async function oneImage(prompt){
   var r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:true,prompt:prompt})});
   var d;try{d=await r.json()}catch(e){throw new Error("Hindi mabasa ang sagot ng server")}
@@ -608,7 +609,7 @@ async function genAll(){
     msg("Ginagawa ang image "+(i+1)+" ng "+list.length+"...");
     var ok=false,last="";
     for(var a=0;a<2&&!ok;a++){
-      try{imgs[c.n]=await oneImage(c.prompt+" Cinematic still frame, highly detailed, no text, no watermark.");ok=true}
+      try{imgs[c.n]=await oneImage(lockText()+c.prompt+" Cinematic still frame, highly detailed, no text, no watermark.");ok=true}
       catch(e){last=e.message;await new Promise(function(r){setTimeout(r,1500)})}
     }
     if(ok){cf=0;done++;render()}
@@ -651,9 +652,10 @@ var list=document.getElementById("clipList");
 if(list&&list.parentNode){
   var box=document.createElement("div");
   box.className="acs-box";
-  box.innerHTML='<h3>Images (libre)</h3><div class="acs-msg" id="acsMsg">Pagkatapos mag-generate ng clips, pindutin ang Generate Images.</div><button type="button" class="acs-btn" id="acsGen">Generate Images para sa lahat ng clips</button><button type="button" class="acs-btn" id="acsZip" disabled>Download All Images (ZIP)</button><div class="acs-grid" id="acsGrid"></div>';
+  box.innerHTML='<h3>Images (libre)</h3><textarea id="acsLock" rows="4" placeholder="Character lock: ilarawan ang bawat karakter (kulay, hugis, mata, style). Isasama ito sa bawat image." style="width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border-radius:10px;border:1px solid var(--border);background:transparent;color:inherit"></textarea><div class="acs-msg" id="acsMsg">Pagkatapos mag-generate ng clips, pindutin ang Generate Images.</div><button type="button" class="acs-btn" id="acsGen">Generate Images para sa lahat ng clips</button><button type="button" class="acs-btn" id="acsZip" disabled>Download All Images (ZIP)</button><div class="acs-grid" id="acsGrid"></div>';
   list.parentNode.insertBefore(box,list.nextSibling);
   qs("#acsGen").addEventListener("click",genAll);
+  try{qs("#acsLock").value=localStorage.getItem("acs_lock")||""}catch(e){}
   qs("#acsZip").addEventListener("click",downloadZip);
   new MutationObserver(function(){
     if(!busy&&Object.keys(imgs).length){imgs={};render();msg("Bagong clips ito. Pindutin ang Generate Images.")}
